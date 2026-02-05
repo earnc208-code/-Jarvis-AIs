@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jarvis.ai - Your Personal AI Assistant</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0ea5e9;
+            --primary-dark: #0369a1;
+            --secondary: #8b5cf6;
+            --dark-bg: #f8fafc;
+            --darker-bg: #ffffff;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-muted: #64748b;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border: #e2e8f0;
+            --light-bg: #0f172a;
+            --light-card: #1e293b;
+            --light-text: #f8fafc;
+            --light-border: #334155;
+        }
+
+        [data-theme="dark"] {
+            --dark-bg: var(--light-bg);
+            --darker-bg: #020617;
+            --card-bg: var(--light-card);
+            --text: var(--light-text);
+            --text-muted: #94a3b8;
+            --border: var(--light-border);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            transition: background-color 0.3s, color 0.3s;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--dark-bg);
+            color: var(--text);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Header Styles */
+        .header {
+            background-color: var(--darker-bg);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo-icon {
+            color: var(--primary);
+            font-size: 2rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        .logo-text {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.8rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .profile-btn {
+            background: none;
+            border: none;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            padding: 0.5rem 1rem;
+            border-radius: 50px;
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+        }
+
+        .profile-btn:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .profile-menu {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            background-color: var(--darker-bg);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 1rem;
+            width: 250px;
+            display: none;
+            flex-direction: column;
+            gap: 0.5rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-top: 0.5rem;
+        }
+
+        .profile-menu.active {
+            display: flex;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .menu-item {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem;
+            border-radius: 6px;
+            cursor: pointer;
+            color: var(--text);
+            text-decoration: none;
+        }
+
+        .menu-item:hover {
+            background-color: var(--primary);
+            color: white;
+        }
+
+        /* Main Layout */
+        .container {
+            display: flex;
+            height: calc(100vh - 72px);
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 280px;
+            background-color: var(--darker-bg);
+            border-right: 1px solid var(--border);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .sidebar-title {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+            color: var(--text-muted);
+        }
+
+        .chat-history {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+        }
+
+        .history-item {
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            background-color: transparent;
+            border: none;
+            color: var(--text);
+            width: 100%;
+            text-align: left;
+            border: 1px solid transparent;
+        }
+
+        .history-item:hover {
+            background-color: var(--card-bg);
+            border-color: var(--border);
+        }
+
+        .history-item.active {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        .new-chat-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 6px -1px rgba(14, 165, 233, 0.2);
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px -1px rgba(14, 165, 233, 0.3);
+        }
+
+        /* Chat Area */
+        .chat-area {
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .chat-container {
+            flex-grow: 1;
+            overflow-y: auto;
+            margin-bottom: 1.5rem;
+            padding-right: 0.5rem;
+        }
+
+        .message {
+            display: flex;
+            margin-bottom: 1.5rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-user {
+            justify-content: flex-end;
+        }
+
+        .message-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            margin-right: 1rem;
+        }
+
+        .message-user .message-avatar {
+            margin-right: 0;
+            margin-left: 1rem;
+            background: linear-gradient(135deg, var(--secondary), #ec4899);
+        }
+
+        .message-ai .message-avatar {
+            background: linear-gradient(135deg, var(--primary), #3b82f6);
+        }
+
+        .message-content {
+            max-width: 70%;
+            padding: 1rem;
+            border-radius: 12px;
+            position: relative;
+            border: 1px solid var(--border);
+        }
+
+        .message-ai .message-content {
+            background-color: var(--card-bg);
+            border-top-left-radius: 4px;
+        }
+
+        .message-user .message-content {
+            background-color: var(--primary);
+            color: white;
+            border-top-right-radius: 4px;
+        }
+
+        .message-text {
+            line-height: 1.5;
+        }
+
+        .message-time {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            text-align: right;
+        }
+
+        .message-user .message-time {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        /* Input Area */
+        .input-container {
+            display: flex;
+            align-items: flex-end;
+            gap: 1rem;
+            background-color: var(--darker-bg);
+            border-radius: 16px;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+        }
+
+        .input-textarea {
+            flex-grow: 1;
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            resize: none;
+            max-height: 150px;
+            outline: none;
+        }
+
+        .input-textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        .input-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .action-btn.secondary {
+            background-color: var(--darker-bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        /* Settings Panel */
+        .settings-panel {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 400px;
+            height: 100vh;
+            background-color: var(--darker-bg);
+            border-left: 1px solid var(--border);
+            padding: 2rem;
+            overflow-y: auto;
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            z-index: 1000;
+        }
+
+        .settings-panel.active {
+            transform: translateX(0);
+        }
+
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .close-settings {
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .settings-section {
+            margin-bottom: 2rem;
+        }
+
+        .settings-title {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .setting-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .toggle-switch {
+            position: relative;
+            width: 50px;
+            height: 26px;
+        }
+
+        .toggle-switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .toggle-slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+
+        .toggle-slider:before {
+            position: absolute;
+            content: "";
+            height: 18px;
+            width: 18px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+
+        input:checked + .toggle-slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .toggle-slider:before {
+            transform: translateX(24px);
+        }
+
+        .api-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            background-color: var(--card-bg);
+            color: var(--text);
+            margin-top: 0.5rem;
+        }
+
+        .save-btn {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        /* Admin Panel */
+        .admin-panel {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            background-color: var(--darker-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+            z-index: 2000;
+            transition: transform 0.3s ease;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+        }
+
+        .admin-panel.active {
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        .admin-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1500;
+            display: none;
+        }
+
+        .admin-overlay.active {
+            display: block;
+        }
+
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .memory-indicator {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background-color: var(--card-bg);
+            border-radius: 50px;
+            font-size: 0.9rem;
+            margin-left: auto;
+            border: 1px solid var(--border);
+        }
+
+        .memory-bar {
+            width: 100px;
+            height: 6px;
+            background-color: var(--border);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .memory-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            width: 65%;
+        }
+
+        /* Animations */
+        .typing-indicator {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 1rem;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            width: fit-content;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--primary);
+            border-radius: 50%;
+            animation: typing 1.4s infinite ease-in-out;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes typing {
+            0%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 240px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 72px;
+                height: calc(100vh - 72px);
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 500;
+            }
+            
+            .sidebar.active {
+                transform: translateX(0);
+            }
+            
+            .container {
+                flex-direction: column;
+            }
+            
+            .settings-panel {
+                width: 100%;
+            }
+            
+            .message-content {
+                max-width: 85%;
+            }
+        }
+
+        .sidebar-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text);
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar-toggle {
+                display: block;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            padding: 1rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 2rem;
+        }
+
+        .developer-name {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        /* Welcome Screen */
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            text-align: center;
+            padding: 2rem;
+            background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        }
+
+        .welcome-logo {
+            font-size: 4rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        .welcome-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .start-button {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 12px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            transition: transform 0.2s;
+            box-shadow: 0 6px 12px -2px rgba(14, 165, 233, 0.3);
+        }
+
+        .start-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 16px -2px rgba(14, 165, 233, 0.4);
+        }
+    </style>
+</head>
+<body>
+    <!-- Main App -->
+    <div id="appContainer">
+        <!-- Header -->
+        <header class="header">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <button class="sidebar-toggle" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="logo">
+                    <i class="fas fa-robot logo-icon"></i>
+                    <div class="logo-text">Jarvis.ai</div>
+                </div>
+                <div class="memory-indicator">
+                    <i class="fas fa-brain"></i>
+                    <span>Memory: 65%</span>
+                    <div class="memory-bar">
+                        <div class="memory-fill"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="user-profile">
+                <button class="profile-btn" id="profileButton">
+                    <div class="avatar" id="userAvatar">U</div>
+                    <span id="userName">User</span>
+                    <i class="fas fa-chevron-down"></i>
+                </button>
+                
+                <button class="action-btn secondary" id="settingsButton" title="Settings">
+                    <i class="fas fa-cog"></i>
+                </button>
+                
+                <div class="profile-menu" id="profileMenu">
+                    <div class="menu-item" id="profileMenuItem">
+                        <i class="fas fa-user"></i>
+                        <span>Profile</span>
+                    </div>
+                    <div class="menu-item" id="memoryMenuItem">
+                        <i class="fas fa-brain"></i>
+                        <span>Memory Management</span>
+                    </div>
+                    <div class="menu-item" id="adminMenuItem" style="display: none;">
+                        <i class="fas fa-lock"></i>
+                        <span>Admin Panel</span>
+                    </div>
+                    <div class="menu-item" id="themeMenuItem">
+                        <i class="fas fa-sun"></i>
+                        <span>Dark Theme</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Container -->
+        <div class="container">
+            <!-- Sidebar -->
+            <aside class="sidebar" id="sidebar">
+                <button class="new-chat-btn" id="newChatBtn">
+                    <i class="fas fa-plus"></i>
+                    New Chat
+                </button>
+                
+                <h3 class="sidebar-title">Recent Conversations</h3>
+                <div class="chat-history" id="chatHistory">
+                    <!-- Chat history items will be generated here -->
+                    <button class="history-item active">
+                        <i class="fas fa-comment"></i>
+                        <span>Welcome to Jarvis.ai</span>
+                    </button>
+                    <button class="history-item">
+                        <i class="fas fa-comment"></i>
+                        <span>Web Development Help</span>
+                    </button>
+                    <button class="history-item">
+                        <i class="fas fa-comment"></i>
+                        <span>Project Planning</span>
+                    </button>
+                    <button class="history-item">
+                        <i class="fas fa-comment"></i>
+                        <span>Code Review Session</span>
+                    </button>
+                    <button class="history-item">
+                        <i class="fas fa-comment"></i>
+                        <span>Learning AI Concepts</span>
+                    </button>
+                </div>
+                
+                <h3 class="sidebar-title">Memory Context</h3>
+                <div style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+                    <p>Jarvis.ai remembers your previous conversations, preferences, and personal details to provide a personalized experience.</p>
+                    <p style="margin-top: 0.5rem;"><strong>Developer:</strong> Sheikh Maaz</p>
+                </div>
+            </aside>
+
+            <!-- Chat Area -->
+            <main class="chat-area">
+                <div class="chat-container" id="chatContainer">
+                    <!-- Chat messages will appear here -->
+                    <div class="message message-ai" id="welcomeMessage">
+                        <div class="message-avatar">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <div class="message-content">
+                            <div class="message-text">
+                                <strong>Hello! I'm Jarvis.ai</strong> - your personal AI assistant with memory capabilities. I'm designed to help you with various tasks, remember our conversations, and provide personalized assistance. I have been created by <strong>Sheikh Maaz</strong> and I'm here to make your life easier.
+                                <br><br>
+                                <strong>My features include:</strong>
+                                <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                                    <li>Personal memory that remembers our conversations</li>
+                                    <li>Web research capabilities</li>
+                                    <li>Code analysis and generation</li>
+                                    <li>Creative writing and brainstorming</li>
+                                    <li>Problem-solving across various domains</li>
+                                </ul>
+                                <br>
+                                How can I assist you today?
+                            </div>
+                            <div class="message-time">Just now</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Typing Indicator (hidden by default) -->
+                <div class="typing-indicator" id="typingIndicator" style="display: none;">
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <div class="typing-dot"></div>
+                    <span style="margin-left: 8px;">Jarvis is thinking...</span>
+                </div>
+                
+                <!-- Input Area -->
+                <div class="input-container">
+                    <textarea class="input-textarea" id="messageInput" placeholder="Message Jarvis.ai... (Shift+Enter for new line)" rows="1"></textarea>
+                    <div class="input-actions">
+                        <button class="action-btn secondary" id="attachButton" title="Attach files">
+                            <i class="fas fa-paperclip"></i>
+                        </button>
+                        <button class="action-btn secondary" id="webSearchButton" title="Web search">
+                            <i class="fas fa-search"></i>
+                        </button>
+                        <button class="action-btn" id="sendButton" title="Send message">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="footer">
+                    <p>Jarvis.ai remembers our conversations for better assistance. Your data is secure and private.</p>
+                    <p>Developed by <span class="developer-name">Sheikh Maaz</span> • <span id="currentTime">Loading...</span></p>
+                </div>
+            </main>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="settings-panel" id="settingsPanel">
+            <div class="settings-header">
+                <h2 style="font-size: 1.5rem;">Settings</h2>
+                <button class="close-settings" id="closeSettings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <div class="settings-section">
+                <h3 class="settings-title"><i class="fas fa-user-cog"></i> Account</h3>
+                <div class="setting-item">
+                    <div>
+                        <div style="font-weight: 500;">Username</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);" id="displayUsername">user</div>
+                    </div>
+                    <button class="action-btn secondary" style="width: 36px; height: 36px;">
+                        <i class="fas fa-edit"></i>
+                    </button>
+                </div>
+                
+                <div class="setting-item">
+                    <div>
+                        <div style="font-weight: 500;">Memory Usage</div>
+                        <div style="font-size: 0.9rem; color: var(--text-muted);">65% of 10GB used</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3 class="settings-title"><i class="fas fa-sliders-h"></i> Preferences</h3>
+                <div class="setting-item">
+                    <span>Dark Theme</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="themeToggle">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>Auto Web Search</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="webSearchToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>Sound Effects</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>Animation Effects</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="animationToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3 class="settings-title"><i class="fas fa-key"></i> API Configuration</h3>
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-weight: 500; margin-bottom: 0.5rem;">OpenRouter API Key</div>
+                    <input type="password" class="api-input" id="apiKeyInput" placeholder="Enter your OpenRouter API key">
+                    <div style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">
+                        Your API key is stored locally and never sent to our servers.
+                    </div>
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <div style="font-weight: 500; margin-bottom: 0.5rem;">Model Selection</div>
+                    <select class="api-input" id="modelSelect">
+                        <option value="openai/gpt-4">GPT-4</option>
+                        <option value="openai/gpt-3.5-turbo" selected>GPT-3.5 Turbo</option>
+                        <option value="anthropic/claude-2">Claude 2</option>
+                        <option value="google/palm-2">PaLM 2</option>
+                    </select>
+                </div>
+                
+                <button class="save-btn" id="saveApiButton">
+                    <i class="fas fa-save"></i> Save API Settings
+                </button>
+            </div>
+            
+            <div class="settings-section">
+                <h3 class="settings-title"><i class="fas fa-shield-alt"></i> Privacy & Data</h3>
+                <div class="setting-item">
+                    <span>Save Conversation History</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="historyToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <div class="setting-item">
+                    <span>Personal Memory</span>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="memoryToggle" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+                
+                <button class="save-btn secondary" style="background-color: var(--danger);" id="clearDataButton">
+                    <i class="fas fa-trash"></i> Clear All Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Admin Panel (hidden by default) -->
+        <div class="admin-overlay" id="adminOverlay"></div>
+        <div class="admin-panel" id="adminPanel">
+            <div class="settings-header">
+                <h2 style="font-size: 1.5rem;"><i class="fas fa-lock"></i> Admin Panel</h2>
+                <button class="close-settings" id="closeAdminPanel">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            
+            <p style="margin-bottom: 2rem; color: var(--text-muted);">Welcome, Admin. You have full access to all system functions and user data.</p>
+            
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalUsers">1,247</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="activeChats">89</div>
+                    <div class="stat-label">Active Chats</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="memoryUsage">65%</div>
+                    <div class="stat-label">Memory Usage</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="apiCalls">12.4k</div>
+                    <div class="stat-label">API Calls Today</div>
+                </div>
+            </div>
+            
+            <div class="settings-section">
+                <h3 class="settings-title"><i class="fas fa-database"></i> System Management</h3>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <button class="save-btn" id="backupButton">
+                        <i class="fas fa-download"></i> Backup All Data
+                    </button>
+                    <button class="save-btn" style="background-color: var(--warning);" id="systemStatusButton">
+                        <i class="fas fa-server"></i> System Status
+                    </button>
+                </div>
+                
+                <div style="margin-top: 1.5rem;">
+                    <div style="font-weight: 500; margin-bottom: 0.5rem;">Admin Access Code</div>
+                    <input type="password" class="api-input" id="adminCodeInput" placeholder="Enter admin access code">
+                    <button class="save-btn" id="verifyAdminButton" style="margin-top: 0.5rem;">
+                        <i class="fas fa-check"></i> Verify Admin Access
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const appContainer = document.getElementById('appContainer');
+        const sidebarToggle = document.getElementById('sidebarToggle');
+        const sidebar = document.getElementById('sidebar');
+        const profileButton
